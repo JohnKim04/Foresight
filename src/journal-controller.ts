@@ -21,7 +21,7 @@ import {
   skipOutcomeCheckIn,
   updateEntry,
 } from "./journal-storage";
-import { withDemoCheckIns } from "./demo-seed";
+import { withDemoCheckIns, withoutDemoData } from "./demo-seed";
 
 export type JournalControllerDependencies = {
   storage: KeyValueStore;
@@ -52,6 +52,7 @@ export type JournalController = {
   removeOutcomeCheckIn: (journal: JournalSnapshot, id: string) => Promise<JournalSnapshot>;
   removeLog: (journal: JournalSnapshot, id: string) => Promise<JournalSnapshot>;
   seedDemoCheckIns: (journal: JournalSnapshot) => Promise<JournalSnapshot>;
+  removeDemoData: (journal: JournalSnapshot) => Promise<JournalSnapshot>;
   recover: () => Promise<JournalSnapshot>;
 };
 
@@ -142,6 +143,11 @@ export function createJournalController(dependencies: JournalControllerDependenc
     async seedDemoCheckIns(journal) {
       const seeded = withDemoCheckIns(journal, dependencies.now());
       return persist(seeded.entries, seeded.categories, seeded.outcomeCheckIns, dependencies);
+    },
+
+    async removeDemoData(journal) {
+      const cleaned = withoutDemoData(journal);
+      return persist(cleaned.entries, cleaned.categories, cleaned.outcomeCheckIns, dependencies);
     },
 
     async recover() {

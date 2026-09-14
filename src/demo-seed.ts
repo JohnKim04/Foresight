@@ -101,3 +101,12 @@ export function withDemoCheckIns(journal: JournalSnapshot, now = new Date()): Jo
     outcomeCheckIns: [...journal.outcomeCheckIns, ...checkIns.filter((item) => !checkInIds.has(item.id))],
   };
 }
+
+export function withoutDemoData(journal: JournalSnapshot): JournalSnapshot {
+  const demoEntryIds = new Set(journal.entries.filter((item) => item.id.startsWith("demo-")).map((item) => item.id));
+  return {
+    ...journal,
+    entries: journal.entries.filter((item) => !demoEntryIds.has(item.id)),
+    outcomeCheckIns: journal.outcomeCheckIns.filter((item) => !item.id.startsWith("demo-") && !demoEntryIds.has(item.entryId)),
+  };
+}

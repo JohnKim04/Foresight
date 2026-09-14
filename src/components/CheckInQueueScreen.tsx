@@ -7,7 +7,7 @@ import { JournalSnapshot, OutcomeCheckIn } from "../journal-storage";
 
 type CheckInQueueFilter = "all" | "due" | "upcoming" | "recent";
 
-export function CheckInQueueScreen({ journal, now, isSaving, status, onAnswer, onOpenEntry, onReschedule, onSkip, onSeedDemoData }: {
+export function CheckInQueueScreen({ journal, now, isSaving, status, onAnswer, onOpenEntry, onReschedule, onSkip, onSeedDemoData, onRemoveDemoData }: {
   journal: JournalSnapshot;
   now: Date;
   isSaving: boolean;
@@ -17,6 +17,7 @@ export function CheckInQueueScreen({ journal, now, isSaving, status, onAnswer, o
   onReschedule: (checkIn: OutcomeCheckIn) => void;
   onSkip: (checkIn: OutcomeCheckIn) => void;
   onSeedDemoData?: () => void;
+  onRemoveDemoData?: () => void;
 }) {
   const queued = delayedCheckInQueue(journal, now);
   const due = queued.filter((item) => item.due);
@@ -24,6 +25,7 @@ export function CheckInQueueScreen({ journal, now, isSaving, status, onAnswer, o
   const recent = recentCompletedCheckIns(journal, 8);
   const [filter, setFilter] = useState<CheckInQueueFilter>("all");
   const total = due.length + upcoming.length + recent.length;
+  const hasDemoData = journal.entries.some((entry) => entry.id.startsWith("demo-"));
   return <>
     <View style={styles.intro}><Text style={styles.kicker}>Action → consequence</Text><Text style={styles.title}>Check in</Text><Text style={styles.subtitle}>A short reflection now gives your future self better evidence.</Text></View>
     <View accessibilityRole="tablist" style={styles.summary}><SummaryFilter value={total} label="All" selected={filter === "all"} onPress={() => setFilter("all")} /><SummaryFilter value={due.length} label="Due" selected={filter === "due"} emphasis={due.length > 0} disabled={due.length === 0} onPress={() => setFilter("due")} /><SummaryFilter value={upcoming.length} label="Upcoming" selected={filter === "upcoming"} disabled={upcoming.length === 0} onPress={() => setFilter("upcoming")} /><SummaryFilter value={recent.length} label="Recent" selected={filter === "recent"} disabled={recent.length === 0} onPress={() => setFilter("recent")} /></View>
@@ -35,7 +37,7 @@ export function CheckInQueueScreen({ journal, now, isSaving, status, onAnswer, o
     {(filter === "all" || filter === "due") && due.length > 0 ? <QueueGroup title="Ready now" items={due} isSaving={isSaving} onAnswer={onAnswer} onOpenEntry={onOpenEntry} onReschedule={onReschedule} onSkip={onSkip} /> : null}
     {(filter === "all" || filter === "upcoming") && upcoming.length > 0 ? <QueueGroup title="Coming up" items={upcoming} isSaving={isSaving} onAnswer={onAnswer} onOpenEntry={onOpenEntry} onReschedule={onReschedule} onSkip={onSkip} /> : null}
     {(filter === "all" || filter === "recent") && recent.length > 0 ? <View style={styles.group}><Text style={styles.eyebrow}>Recent responses</Text>{recent.map(({ checkIn, entry }) => <View key={checkIn.id} style={styles.historyCard}><Pressable accessibilityLabel="Open source log" onPress={() => onOpenEntry(entry.id)} style={styles.historyCopy}><Text style={styles.historyStatus}>{checkIn.status === "skipped" ? "Skipped" : formatOutcomeSummary(checkIn)} · {formatLogDateTime(checkIn.updatedAt)}</Text><Text numberOfLines={2} style={styles.historyBody}>{entry.body}</Text>{checkIn.excludedFromAnalysis ? <Text style={styles.excluded}>Left out of pattern summaries</Text> : null}</Pressable><Pressable accessibilityLabel={checkIn.status === "skipped" ? "Answer skipped check-in" : "Update check-in response"} onPress={() => onAnswer(checkIn)} style={styles.updateButton}><Text style={styles.updateText}>{checkIn.status === "skipped" ? "Answer" : "Update"}</Text></Pressable></View>)}</View> : null}
-    {onSeedDemoData ? <View style={styles.developmentCard}><View style={styles.developmentCopy}><Text style={styles.eyebrow}>Development data</Text><Text style={styles.developmentText}>Add a large 90-day history plus overdue, upcoming, answered, and skipped check-ins. Existing data stays intact.</Text></View><Pressable accessibilityLabel="Add sample history" accessibilityState={{ disabled: isSaving }} disabled={isSaving} onPress={onSeedDemoData} style={styles.seedButton}><Text style={styles.seedButtonText}>{isSaving ? "Adding…" : "Add history"}</Text></Pressable></View> : null}
+    {onSeedDemoData && onRemoveDemoData ? <View style={styles.developmentCard}><View style={styles.developmentCopy}><Text style={styles.eyebrow}>Development data</Text><Text style={styles.developmentText}>{hasDemoData ? "The sample history is loaded. Remove it without changing your own logs." : "Add a large 90-day history plus overdue, upcoming, answered, and skipped check-ins. Existing data stays intact."}</Text></View><Pressable accessibilityLabel={hasDemoData ? "Remove sample history" : "Add sample history"} accessibilityState={{ disabled: isSaving }} disabled={isSaving} onPress={hasDemoData ? onRemoveDemoData : onSeedDemoData} style={styles.seedButton}><Text style={styles.seedButtonText}>{isSaving ? "Working…" : hasDemoData ? "Remove" : "Add history"}</Text></Pressable></View> : null}
   </>;
 }
 

@@ -150,3 +150,17 @@ test("controller removes a log and its attached check-ins together", async () =>
   assert.equal((await controller.load()).entries.length, 0);
   await assert.rejects(() => controller.removeLog(journal, entryId), /no longer exists/);
 });
+
+test("controller can add and remove development history without touching user logs", async () => {
+  const storage = memoryStorage();
+  const { controller } = fixedController(storage);
+  let journal = await controller.load();
+  journal = await controller.saveLog(journal, { body: "My real log", eventAt: "2026-09-10T10:00:00.000Z", categoryIds: [] });
+  journal = await controller.seedDemoCheckIns(journal);
+  assert.ok(journal.entries.length > 80);
+  assert.ok(journal.outcomeCheckIns.length > 160);
+  journal = await controller.removeDemoData(journal);
+  assert.deepEqual(journal.entries.map((entry) => entry.body), ["My real log"]);
+  assert.equal(journal.outcomeCheckIns.length, 0);
+  assert.deepEqual((await controller.load()).entries.map((entry) => entry.body), ["My real log"]);
+});

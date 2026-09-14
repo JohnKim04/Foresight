@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { withDemoCheckIns } from "../src/demo-seed";
+import { withDemoCheckIns, withoutDemoData } from "../src/demo-seed";
 import { delayedCheckInQueue, recentCompletedCheckIns } from "../src/check-in-queue";
 import { JournalSnapshot, JOURNAL_VERSION } from "../src/journal-storage";
 import { categoryOutcomeInsights, outcomeChangeInsight, phaseComparisonInsight } from "../src/outcome-insights";
@@ -26,4 +26,14 @@ test("seeds a large insight history plus queue states idempotently", () => {
   const seededAgain = withDemoCheckIns(seeded, now);
   assert.equal(seededAgain.entries.length, 89);
   assert.equal(seededAgain.outcomeCheckIns.length, 173);
+  const cleaned = withoutDemoData(seededAgain);
+  assert.equal(cleaned.entries.length, 0);
+  assert.equal(cleaned.outcomeCheckIns.length, 0);
+});
+
+test("removes only development fixtures", () => {
+  const userEntry = { id: "user-entry", body: "Keep me", eventAt: now.toISOString(), createdAt: now.toISOString(), updatedAt: now.toISOString(), categoryIds: [] };
+  const seeded = withDemoCheckIns({ ...empty, entries: [userEntry] }, now);
+  const cleaned = withoutDemoData(seeded);
+  assert.deepEqual(cleaned.entries.map((entry) => entry.id), ["user-entry"]);
 });
