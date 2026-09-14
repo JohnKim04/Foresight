@@ -33,7 +33,7 @@ const historyScenarios: HistoryScenario[] = [
   { categoryId: "suggested-alcohol", count: 16, immediate: [1, 2, 1, 1, 0], delayed: [-2, -1, -2, -1, 0], bodies: ["Had drinks with friends and stayed out late.", "Went to a bar after dinner and had more than planned.", "Had a couple of drinks at a social event."] },
   { categoryId: "suggested-scrolling", count: 14, immediate: [0, 0, 1, 0, -1], delayed: [-1, -2, -1, 0, -1], bodies: ["Scrolled in bed longer than I intended.", "Opened social media for a break and lost track of time.", "Spent the evening switching between short videos."] },
   { categoryId: "suggested-social", count: 12, immediate: [1, 2, 1, 0, 1], delayed: [1, 1, 0, 1, -1], bodies: ["Met friends for a relaxed dinner.", "Went to a small gathering after work.", "Made time to catch up with someone I had missed."] },
-  { categoryId: "suggested-work", count: 10, immediate: [0, 1, -1, 0, 1, -1], delayed: [-1, 1, 0, -1, 1, 0], bodies: ["Worked later than planned to finish a task.", "Had a focused block of uninterrupted work.", "Took on extra work at the end of the day."] },
+  { categoryId: "suggested-work", count: 15, immediate: [0, 1, -1, 0, 1, -1], delayed: [1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1], bodies: ["Worked later than planned to finish a task.", "Had a focused block of uninterrupted work.", "Took on extra work at the end of the day."] },
   { categoryId: "suggested-sleep", count: 7, immediate: [0, 0, 1, 0, 0], delayed: [1, 1, 0, 1, 1], bodies: ["Went to bed earlier and left my phone outside the room.", "Kept a consistent bedtime even though I was not tired yet.", "Gave myself a full night to sleep before a busy day."] },
 ];
 
