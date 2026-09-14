@@ -136,3 +136,17 @@ test("controller reschedules only pending delayed check-ins and persists the new
   assert.equal((await controller.load()).outcomeCheckIns[0].dueAt, "2026-09-12T09:00:00.000Z");
   await assert.rejects(() => controller.rescheduleOutcomeCheckIn(journal, delayed.checkIn.id, "2026-09-10T10:00:00.000Z"), /future/);
 });
+
+test("controller removes a log and its attached check-ins together", async () => {
+  const storage = memoryStorage();
+  const { controller } = fixedController(storage);
+  let journal = await controller.load();
+  journal = await controller.saveLog(journal, { body: "Temporary log", eventAt: "2026-09-10T10:00:00.000Z", categoryIds: [] });
+  const entryId = journal.entries[0].id;
+  journal = (await controller.createOutcomeCheckIn(journal, { entryId, phase: "delayed", dueAt: "2026-09-11T08:00:00.000Z" })).journal;
+  journal = await controller.removeLog(journal, entryId);
+  assert.equal(journal.entries.length, 0);
+  assert.equal(journal.outcomeCheckIns.length, 0);
+  assert.equal((await controller.load()).entries.length, 0);
+  await assert.rejects(() => controller.removeLog(journal, entryId), /no longer exists/);
+});

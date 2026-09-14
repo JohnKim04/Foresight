@@ -15,6 +15,7 @@ import {
   OutcomeValue,
   recoverUnreadableStorage,
   removeOutcomeCheckIn,
+  removeEntry,
   rescheduleOutcomeCheckIn,
   saveJournal,
   skipOutcomeCheckIn,
@@ -48,6 +49,7 @@ export type JournalController = {
   skipOutcomeCheckIn: (journal: JournalSnapshot, id: string) => Promise<JournalSnapshot>;
   rescheduleOutcomeCheckIn: (journal: JournalSnapshot, id: string, dueAt: string) => Promise<JournalSnapshot>;
   removeOutcomeCheckIn: (journal: JournalSnapshot, id: string) => Promise<JournalSnapshot>;
+  removeLog: (journal: JournalSnapshot, id: string) => Promise<JournalSnapshot>;
   recover: () => Promise<JournalSnapshot>;
 };
 
@@ -128,6 +130,11 @@ export function createJournalController(dependencies: JournalControllerDependenc
     async removeOutcomeCheckIn(journal, id) {
       const checkIns = removeOutcomeCheckIn(journal.outcomeCheckIns, id);
       return persist(journal.entries, journal.categories, checkIns, dependencies);
+    },
+
+    async removeLog(journal, id) {
+      const next = removeEntry(journal.entries, journal.outcomeCheckIns, id);
+      return persist(next.entries, journal.categories, next.outcomeCheckIns, dependencies);
     },
 
     async recover() {

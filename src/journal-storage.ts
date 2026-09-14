@@ -298,6 +298,14 @@ export function removeOutcomeCheckIn(checkIns: OutcomeCheckIn[], id: string): Ou
   return checkIns.filter((checkIn) => checkIn.id !== id);
 }
 
+export function removeEntry(entries: JournalEntry[], checkIns: OutcomeCheckIn[], id: string): { entries: JournalEntry[]; outcomeCheckIns: OutcomeCheckIn[] } {
+  if (!entries.some((entry) => entry.id === id)) throw new Error("That journal entry no longer exists.");
+  return {
+    entries: entries.filter((entry) => entry.id !== id),
+    outcomeCheckIns: checkIns.filter((checkIn) => checkIn.entryId !== id),
+  };
+}
+
 export function updateEntry(
   entries: JournalEntry[],
   id: string,

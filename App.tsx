@@ -112,6 +112,22 @@ export default function App() {
     setStatus("");
   }
 
+  function requestCloseOutcomeCheckIn() {
+    if (isWorking || route.screen !== "outcome-check-in") return;
+    const original = route.checkInId ? journal.outcomeCheckIns.find((checkIn) => checkIn.id === route.checkInId) ?? null : null;
+    const originalResponse = responseForCheckIn(original);
+    const responseChanged = originalResponse?.status !== outcomeResponse?.status || (originalResponse?.status === "answered" && outcomeResponse?.status === "answered" && originalResponse.overall !== outcomeResponse.overall);
+    const hasChanges = responseChanged || (original?.note ?? "") !== outcomeNote.trim() || (original?.excludedFromAnalysis ?? false) !== outcomeExcluded;
+    if (!hasChanges) {
+      closeOutcomeCheckIn();
+      return;
+    }
+    Alert.alert("Discard check-in changes?", "Your rating and note have not been saved.", [
+      { text: "Keep editing", style: "cancel" },
+      { text: "Discard", style: "destructive", onPress: closeOutcomeCheckIn },
+    ]);
+  }
+
   function closeScheduleCheckIn() {
     setRoute(leaveFocusedRoute(route));
     setStatus("");
@@ -128,7 +144,7 @@ export default function App() {
         return true;
       }
       if (route.screen === "outcome-check-in") {
-        closeOutcomeCheckIn();
+        requestCloseOutcomeCheckIn();
         return true;
       }
       if (route.screen === "schedule-check-in") {
@@ -138,7 +154,7 @@ export default function App() {
       return false;
     });
     return () => subscription.remove();
-  }, [route]);
+  }, [isWorking, journal.outcomeCheckIns, outcomeExcluded, outcomeNote, outcomeResponse, route]);
 
   function openOutcomeCheckInForEntry(entry: JournalEntry) {
     const existing = [...journal.outcomeCheckIns].reverse().find((checkIn) => checkIn.entryId === entry.id && checkIn.phase === "immediate") ?? null;
@@ -245,6 +261,31 @@ export default function App() {
       setRoute(openDetail(entryId));
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Could not remove check-in.");
+    }
+  }
+
+  function confirmLogRemoval(entry: JournalEntry) {
+    const checkInCount = journal.outcomeCheckIns.filter((checkIn) => checkIn.entryId === entry.id).length;
+    const detail = checkInCount > 0 ? ` Its ${checkInCount === 1 ? "check-in" : `${checkInCount} check-ins`} will also be deleted.` : "";
+    Alert.alert("Delete this log?", `This cannot be undone.${detail}`, [
+      { text: "Keep log", style: "cancel" },
+      { text: "Delete", style: "destructive", onPress: () => void handleLogRemoval(entry.id) },
+    ]);
+  }
+
+  async function handleLogRemoval(entryId: string) {
+    if (operationInFlight.current) return;
+    operationInFlight.current = true;
+    setIsWorking(true);
+    try {
+      setJournal(await controller.removeLog(journal, entryId));
+      setRoute(journalRoute);
+      setStatus("Log deleted.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not delete this log.");
+    } finally {
+      operationInFlight.current = false;
+      setIsWorking(false);
     }
   }
 
@@ -361,9 +402,9 @@ export default function App() {
 
   let content: ReactNode;
   if (route.screen === "detail" && detailEntry) {
-    content = <LogDetailScreen entry={detailEntry} journal={journal} immediateCheckIn={detailImmediateCheckIn} delayedCheckIn={detailDelayedCheckIn} status={status} onBack={closeDetail} onEdit={() => openComposerForEdit(detailEntry)} onCheckIn={() => openOutcomeCheckInForEntry(detailEntry)} onScheduleCheckIn={() => openScheduleCheckInForEntry(detailEntry)} onUpdateDelayedCheckIn={() => detailDelayedCheckIn && openOutcomeCheckInFromQueue(detailDelayedCheckIn, "detail")} onRescheduleCheckIn={() => detailDelayedCheckIn && openScheduleCheckInForEntry(detailEntry, detailDelayedCheckIn)} onRemoveCheckIn={() => detailImmediateCheckIn && confirmOutcomeRemoval(detailEntry.id, detailImmediateCheckIn.id)} onRemoveDelayedCheckIn={() => detailDelayedCheckIn && confirmOutcomeRemoval(detailEntry.id, detailDelayedCheckIn.id)} />;
+    content = <LogDetailScreen entry={detailEntry} journal={journal} immediateCheckIn={detailImmediateCheckIn} delayedCheckIn={detailDelayedCheckIn} status={status} onBack={closeDetail} onEdit={() => openComposerForEdit(detailEntry)} onDelete={() => confirmLogRemoval(detailEntry)} onCheckIn={() => openOutcomeCheckInForEntry(detailEntry)} onScheduleCheckIn={() => openScheduleCheckInForEntry(detailEntry)} onUpdateDelayedCheckIn={() => detailDelayedCheckIn && openOutcomeCheckInFromQueue(detailDelayedCheckIn, "detail")} onRescheduleCheckIn={() => detailDelayedCheckIn && openScheduleCheckInForEntry(detailEntry, detailDelayedCheckIn)} onRemoveCheckIn={() => detailImmediateCheckIn && confirmOutcomeRemoval(detailEntry.id, detailImmediateCheckIn.id)} onRemoveDelayedCheckIn={() => detailDelayedCheckIn && confirmOutcomeRemoval(detailEntry.id, detailDelayedCheckIn.id)} />;
   } else if (route.screen === "outcome-check-in" && outcomeEntry) {
-    content = <OutcomeCheckInScreen body={outcomeEntry.body} eventAt={outcomeEntry.eventAt} checkIn={outcomeCheckIn} note={outcomeNote} response={outcomeResponse} excludedFromAnalysis={outcomeExcluded} isSaving={isWorking} status={status} onNoteChange={setOutcomeNote} onResponseChange={setOutcomeResponse} onExcludedFromAnalysisChange={setOutcomeExcluded} onSave={() => outcomeResponse && void handleOutcomeResponse(outcomeResponse)} onBack={closeOutcomeCheckIn} />;
+    content = <OutcomeCheckInScreen body={outcomeEntry.body} eventAt={outcomeEntry.eventAt} checkIn={outcomeCheckIn} note={outcomeNote} response={outcomeResponse} excludedFromAnalysis={outcomeExcluded} isSaving={isWorking} status={status} onNoteChange={setOutcomeNote} onResponseChange={setOutcomeResponse} onExcludedFromAnalysisChange={setOutcomeExcluded} onSave={() => outcomeResponse && void handleOutcomeResponse(outcomeResponse)} onBack={requestCloseOutcomeCheckIn} />;
   } else if (route.screen === "schedule-check-in" && scheduleEntry) {
     content = <ScheduleCheckInScreen body={scheduleEntry.body} eventAt={scheduleEntry.eventAt} initialDate={scheduleCheckIn?.dueAt ? new Date(scheduleCheckIn.dueAt) : new Date(Date.now() + 60 * 60 * 1000)} isSaving={isWorking} status={status} onSchedule={(date) => void handleScheduleCheckIn(date)} onBack={closeScheduleCheckIn} />;
   } else if (route.screen === "composer") {
