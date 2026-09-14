@@ -14,6 +14,7 @@ import { ScheduleCheckInScreen } from "./src/components/ScheduleCheckInScreen";
 import { ScreenTabs } from "./src/components/ScreenTabs";
 import { TrendsScreen, TrendsView } from "./src/components/TrendsScreen";
 import { createJournalController } from "./src/journal-controller";
+import { JournalCheckInFilter, JournalView } from "./src/journal-discovery";
 import { JournalRoute, journalRoute, leaveFocusedRoute, openDetail, openEditComposer, openNewComposer, openOutcomeCheckIn, openScheduleCheckIn, resolveRoute, routeAfterSave, topLevelRoute } from "./src/journal-navigation";
 import { defaultCategories, JournalCategory, JournalEntry, JournalSnapshot, JOURNAL_VERSION, OutcomeCheckIn, OutcomePhase } from "./src/journal-storage";
 
@@ -44,6 +45,9 @@ export default function App() {
   const [outcomeResponse, setOutcomeResponse] = useState<OutcomeResponse | null>(null);
   const [queueNow, setQueueNow] = useState(() => new Date());
   const [historyCategoryId, setHistoryCategoryId] = useState<string | null>(null);
+  const [journalQuery, setJournalQuery] = useState("");
+  const [journalCheckInFilter, setJournalCheckInFilter] = useState<JournalCheckInFilter>("all");
+  const [journalView, setJournalView] = useState<JournalView>("timeline");
   const [trendRange, setTrendRange] = useState<TrendRange>(7);
   const [trendCategoryId, setTrendCategoryId] = useState<string | null>(null);
   const [trendsView, setTrendsView] = useState<TrendsView>("activity");
@@ -338,7 +342,7 @@ export default function App() {
     content = <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <View style={styles.header}><Text style={styles.wordmark}>Foresight</Text></View>
       <ScreenTabs screen={topLevel} onChange={(screen) => { setRoute(topLevelRoute(screen)); setStatus(""); }} />
-      {topLevel === "journal" ? <JournalScreen journal={journal} historyCategoryId={historyCategoryId} status={status} onNewLog={openComposerForNewLog} onHistoryFilterChange={setHistoryCategoryId} onOpenEntry={(id) => { setStatus(""); setRoute(openDetail(id)); }} onRecoveryRequest={confirmRecovery} /> : topLevel === "check-ins" ? <CheckInQueueScreen journal={journal} now={queueNow} status={status} onAnswer={openOutcomeCheckInFromQueue} onReschedule={(checkIn) => { const entry = journal.entries.find((item) => item.id === checkIn.entryId); if (entry) openScheduleCheckInForEntry(entry, checkIn, "check-ins"); }} onSkip={(checkIn) => void handleSkipDelayedCheckIn(checkIn)} /> : <TrendsScreen journal={journal} range={trendRange} selectedCategoryId={trendCategoryId} view={trendsView} outcomePhase={outcomePhase} onRangeChange={setTrendRange} onCategoryChange={setTrendCategoryId} onViewChange={(view) => { setTrendsView(view); if (view === "outcomes" && trendRange === 7) setTrendRange(30); }} onOutcomePhaseChange={setOutcomePhase} onOpenEntry={(id) => { setStatus(""); setRoute(openDetail(id)); }} />}
+      {topLevel === "journal" ? <JournalScreen journal={journal} query={journalQuery} historyCategoryId={historyCategoryId} checkInFilter={journalCheckInFilter} view={journalView} status={status} onNewLog={openComposerForNewLog} onQueryChange={setJournalQuery} onHistoryFilterChange={setHistoryCategoryId} onCheckInFilterChange={setJournalCheckInFilter} onViewChange={setJournalView} onOpenEntry={(id) => { setStatus(""); setRoute(openDetail(id)); }} onRecoveryRequest={confirmRecovery} /> : topLevel === "check-ins" ? <CheckInQueueScreen journal={journal} now={queueNow} status={status} onAnswer={openOutcomeCheckInFromQueue} onReschedule={(checkIn) => { const entry = journal.entries.find((item) => item.id === checkIn.entryId); if (entry) openScheduleCheckInForEntry(entry, checkIn, "check-ins"); }} onSkip={(checkIn) => void handleSkipDelayedCheckIn(checkIn)} /> : <TrendsScreen journal={journal} range={trendRange} selectedCategoryId={trendCategoryId} view={trendsView} outcomePhase={outcomePhase} onRangeChange={setTrendRange} onCategoryChange={setTrendCategoryId} onViewChange={(view) => { setTrendsView(view); if (view === "outcomes" && trendRange === 7) setTrendRange(30); }} onOutcomePhaseChange={setOutcomePhase} onOpenEntry={(id) => { setStatus(""); setRoute(openDetail(id)); }} />}
     </ScrollView>;
   }
 
