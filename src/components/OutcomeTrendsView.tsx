@@ -19,11 +19,11 @@ export function OutcomeTrendsView({ journal, category, range, phase, onOpenEntry
   const insight = categoryOutcomeInsight(journal.entries, journal.outcomeCheckIns, category, phase, range);
   const phaseShift = phaseComparisonInsight(journal.entries, journal.outcomeCheckIns, category, range);
   const change = outcomeChangeInsight(journal.entries, journal.outcomeCheckIns, category, phase, range);
-  const sourceRecords: SourceRecord[] = trend.sourceEntryIds.flatMap((entryId) => {
-    const entry = journal.entries.find((item) => item.id === entryId);
-    const checkIn = [...journal.outcomeCheckIns].reverse().find((item) => item.entryId === entryId && item.phase === phase && item.status === "answered" && !item.excludedFromAnalysis);
-    return entry && checkIn ? [{ entry, checkIn }] : [];
-  }).sort((left, right) => Date.parse(right.entry.eventAt) - Date.parse(left.entry.eventAt));
+  const sourceEntryIds = new Set(trend.sourceEntryIds);
+  const sourceRecords: SourceRecord[] = journal.outcomeCheckIns.filter((checkIn) => sourceEntryIds.has(checkIn.entryId) && checkIn.phase === phase && checkIn.status === "answered" && !checkIn.excludedFromAnalysis).flatMap((checkIn) => {
+    const entry = journal.entries.find((item) => item.id === checkIn.entryId);
+    return entry ? [{ entry, checkIn }] : [];
+  }).sort((left, right) => Date.parse(right.checkIn.answeredAt!) - Date.parse(left.checkIn.answeredAt!));
   return <View style={styles.stack}>
     <OutcomeSummary category={category} trend={trend} insight={insight} phase={phase} range={range} />
     {phaseShift ? <View style={styles.shiftCard}><Text style={styles.eyebrow}>Timing shift</Text><Text style={styles.shiftTitle}>{phaseShift.headline}</Text><Text style={styles.description}>{phaseShift.detail}</Text></View> : null}
