@@ -247,7 +247,7 @@ export default function App() {
     try {
       setJournal(await controller.seedDemoCheckIns(journal));
       setQueueNow(new Date());
-      setStatus("Sample check-ins added. You can safely run this again.");
+      setStatus("Sample history added. You can safely run this again.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Could not add sample check-ins.");
     } finally {

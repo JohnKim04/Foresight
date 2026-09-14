@@ -18,7 +18,7 @@ npm run ios
 npm run android
 ```
 
-In a development build, open `Check in` and tap `Add samples` under `Development data` to add five relative-date fixtures. They cover overdue, upcoming, answered, and skipped delayed check-ins, preserve existing data, and can be added repeatedly without duplication. This control is omitted from production bundles.
+In a development build, open `Check in` and tap `Add history` under `Development data` to add an idempotent 90-day fixture set. It includes more than 80 logs with immediate and later outcomes across all default categories, plus overdue, upcoming, answered, skipped, unsure, and analysis-excluded states. Existing data is preserved, and the control is omitted from production bundles.
 
 No account, backend, environment variables, or notification permission is required for local development. Journal data is kept in the device or simulator's local app storage.
 
