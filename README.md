@@ -18,6 +18,8 @@ npm run ios
 npm run android
 ```
 
+In a development build, open `Check in` and tap `Add samples` under `Development data` to add five relative-date fixtures. They cover overdue, upcoming, answered, and skipped delayed check-ins, preserve existing data, and can be added repeatedly without duplication. This control is omitted from production bundles.
+
 No account, backend, environment variables, or notification permission is required for local development. Journal data is kept in the device or simulator's local app storage.
 
 ## Check-in flow

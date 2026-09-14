@@ -240,6 +240,22 @@ export default function App() {
     }
   }
 
+  async function handleSeedDemoCheckIns() {
+    if (operationInFlight.current) return;
+    operationInFlight.current = true;
+    setIsWorking(true);
+    try {
+      setJournal(await controller.seedDemoCheckIns(journal));
+      setQueueNow(new Date());
+      setStatus("Sample check-ins added. You can safely run this again.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not add sample check-ins.");
+    } finally {
+      operationInFlight.current = false;
+      setIsWorking(false);
+    }
+  }
+
   function confirmSkipDelayedCheckIn(checkIn: OutcomeCheckIn) {
     Alert.alert("Skip this check-in?", "It will stay in recent responses, where you can answer it later.", [
       { text: "Keep", style: "cancel" },
@@ -414,7 +430,7 @@ export default function App() {
     content = <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <View style={styles.header}><Text style={styles.wordmark}>Foresight</Text></View>
       <ScreenTabs screen={topLevel} onChange={(screen) => { setRoute(topLevelRoute(screen)); setStatus(""); }} />
-      {topLevel === "journal" ? <JournalScreen journal={journal} query={journalQuery} historyCategoryId={historyCategoryId} checkInFilter={journalCheckInFilter} view={journalView} status={status} onNewLog={openComposerForNewLog} onQueryChange={setJournalQuery} onHistoryFilterChange={setHistoryCategoryId} onCheckInFilterChange={setJournalCheckInFilter} onViewChange={setJournalView} onOpenEntry={(id) => { setStatus(""); setRoute(openDetail(id)); }} onRecoveryRequest={confirmRecovery} /> : topLevel === "check-ins" ? <CheckInQueueScreen journal={journal} now={queueNow} isSaving={isWorking} status={status} onAnswer={openOutcomeCheckInFromQueue} onOpenEntry={(id) => { setStatus(""); setRoute(openDetail(id)); }} onReschedule={(checkIn) => { const entry = journal.entries.find((item) => item.id === checkIn.entryId); if (entry) openScheduleCheckInForEntry(entry, checkIn, "check-ins"); }} onSkip={confirmSkipDelayedCheckIn} /> : <TrendsScreen journal={journal} range={trendRange} selectedCategoryId={trendCategoryId} granularity={trendGranularity} view={trendsView} outcomePhase={outcomePhase} onRangeChange={setTrendRange} onCategoryChange={setTrendCategoryId} onGranularityChange={setTrendGranularity} onViewChange={(view) => { setTrendsView(view); if (view === "outcomes" && trendRange === 7) setTrendRange(30); }} onOutcomePhaseChange={setOutcomePhase} onOpenEntry={(id) => { setStatus(""); setRoute(openDetail(id)); }} />}
+      {topLevel === "journal" ? <JournalScreen journal={journal} query={journalQuery} historyCategoryId={historyCategoryId} checkInFilter={journalCheckInFilter} view={journalView} status={status} onNewLog={openComposerForNewLog} onQueryChange={setJournalQuery} onHistoryFilterChange={setHistoryCategoryId} onCheckInFilterChange={setJournalCheckInFilter} onViewChange={setJournalView} onOpenEntry={(id) => { setStatus(""); setRoute(openDetail(id)); }} onRecoveryRequest={confirmRecovery} /> : topLevel === "check-ins" ? <CheckInQueueScreen journal={journal} now={queueNow} isSaving={isWorking} status={status} onAnswer={openOutcomeCheckInFromQueue} onOpenEntry={(id) => { setStatus(""); setRoute(openDetail(id)); }} onReschedule={(checkIn) => { const entry = journal.entries.find((item) => item.id === checkIn.entryId); if (entry) openScheduleCheckInForEntry(entry, checkIn, "check-ins"); }} onSkip={confirmSkipDelayedCheckIn} onSeedDemoData={__DEV__ ? () => void handleSeedDemoCheckIns() : undefined} /> : <TrendsScreen journal={journal} range={trendRange} selectedCategoryId={trendCategoryId} granularity={trendGranularity} view={trendsView} outcomePhase={outcomePhase} onRangeChange={setTrendRange} onCategoryChange={setTrendCategoryId} onGranularityChange={setTrendGranularity} onViewChange={(view) => { setTrendsView(view); if (view === "outcomes" && trendRange === 7) setTrendRange(30); }} onOutcomePhaseChange={setOutcomePhase} onOpenEntry={(id) => { setStatus(""); setRoute(openDetail(id)); }} />}
     </ScrollView>;
   }
 
