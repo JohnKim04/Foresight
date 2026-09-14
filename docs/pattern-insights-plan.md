@@ -29,6 +29,7 @@ Turn confirmed check-ins into useful personal evidence without presenting self-r
 
 ### Outcomes overview
 
+- Open Patterns on the 30-day Outcomes view because consequence evidence is the product's primary value; keep activity cadence one tap away.
 - Keep range and timing controls together at the top.
 - Automatically rank evidence-backed category insights under “What stands out.”
 - Make each insight selectable so it opens the existing category drill-down.

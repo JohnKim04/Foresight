@@ -51,10 +51,10 @@ export default function App() {
   const [journalQuery, setJournalQuery] = useState("");
   const [journalCheckInFilter, setJournalCheckInFilter] = useState<JournalCheckInFilter>("all");
   const [journalView, setJournalView] = useState<JournalView>("timeline");
-  const [trendRange, setTrendRange] = useState<TrendRange>(7);
+  const [trendRange, setTrendRange] = useState<TrendRange>(30);
   const [trendGranularity, setTrendGranularity] = useState<TrendGranularity>("week");
   const [trendCategoryId, setTrendCategoryId] = useState<string | null>(null);
-  const [trendsView, setTrendsView] = useState<TrendsView>("activity");
+  const [trendsView, setTrendsView] = useState<TrendsView>("outcomes");
   const [outcomePhase, setOutcomePhase] = useState<OutcomePhase>("delayed");
   const [pickerMode, setPickerMode] = useState<PickerMode>(null);
   const [status, setStatus] = useState("");
