@@ -2,6 +2,7 @@ import { JournalCategory, JournalEntry, OutcomeCheckIn, OutcomePhase } from "./j
 import { describeAverageOutcome, outcomeTrend, OutcomeTrend, OutcomeTrendRange } from "./outcome-trends";
 
 export const MIN_PATTERN_RESPONSES = 5;
+export const MIN_CHANGE_RESPONSES_PER_WINDOW = 3;
 
 export type OutcomeDirection = "positive" | "negative" | "neutral" | "mixed";
 export type EvidenceDepth = "Early" | "Building" | "Established";
@@ -27,6 +28,15 @@ export type PhaseComparisonInsight = {
   detail: string;
   immediateAverage: number;
   delayedAverage: number;
+};
+
+export type OutcomeChangeInsight = {
+  headline: string;
+  detail: string;
+  recentAverage: number;
+  earlierAverage: number;
+  recentCount: number;
+  earlierCount: number;
 };
 
 export type InsightProgress = { category: JournalCategory; numericCount: number; needed: number };
@@ -91,6 +101,33 @@ export function phaseComparisonInsight(entries: JournalEntry[], checkIns: Outcom
     detail: `${immediate.numericCount} right-after and ${delayed.numericCount} later responses`,
     immediateAverage: immediate.average,
     delayedAverage: delayed.average,
+  };
+}
+
+export function outcomeChangeInsight(entries: JournalEntry[], checkIns: OutcomeCheckIn[], category: JournalCategory, phase: OutcomePhase, range: OutcomeTrendRange, now = new Date()): OutcomeChangeInsight | null {
+  const end = new Date(now);
+  end.setHours(0, 0, 0, 0);
+  end.setDate(end.getDate() + 1);
+  const start = new Date(end);
+  start.setDate(start.getDate() - range);
+  const midpoint = new Date(start.getTime() + (end.getTime() - start.getTime()) / 2);
+  const earlierEntryIds = new Set(entries.filter((entry) => entry.categoryIds.includes(category.id) && Date.parse(entry.eventAt) >= start.getTime() && Date.parse(entry.eventAt) < midpoint.getTime()).map((entry) => entry.id));
+  const recentEntryIds = new Set(entries.filter((entry) => entry.categoryIds.includes(category.id) && Date.parse(entry.eventAt) >= midpoint.getTime() && Date.parse(entry.eventAt) < end.getTime()).map((entry) => entry.id));
+  const valuesFor = (entryIds: Set<string>) => checkIns.filter((checkIn) => checkIn.phase === phase && checkIn.status === "answered" && checkIn.overall !== null && !checkIn.excludedFromAnalysis && entryIds.has(checkIn.entryId)).map((checkIn) => checkIn.overall!);
+  const earlier = valuesFor(earlierEntryIds);
+  const recent = valuesFor(recentEntryIds);
+  if (earlier.length < MIN_CHANGE_RESPONSES_PER_WINDOW || recent.length < MIN_CHANGE_RESPONSES_PER_WINDOW) return null;
+  const earlierAverage = earlier.reduce<number>((sum, value) => sum + value, 0) / earlier.length;
+  const recentAverage = recent.reduce<number>((sum, value) => sum + value, 0) / recent.length;
+  if (Math.abs(recentAverage - earlierAverage) < 0.5) return null;
+  const timing = phase === "immediate" ? "right-after" : "later";
+  return {
+    headline: `${category.name}'s recent ${timing} responses were ${recentAverage > earlierAverage ? "more positive" : "more negative"} than earlier in this period.`,
+    detail: `Recent: ${describeAverageOutcome(recentAverage)} (${recent.length}) · Earlier: ${describeAverageOutcome(earlierAverage)} (${earlier.length})`,
+    recentAverage,
+    earlierAverage,
+    recentCount: recent.length,
+    earlierCount: earlier.length,
   };
 }
 

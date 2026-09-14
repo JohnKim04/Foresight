@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { categoryOutcomeInsight, categoryOutcomeInsights, closestInsightProgress, evidenceDepth, outcomeDirection, phaseComparisonInsight } from "../src/outcome-insights";
+import { categoryOutcomeInsight, categoryOutcomeInsights, closestInsightProgress, evidenceDepth, outcomeChangeInsight, outcomeDirection, phaseComparisonInsight } from "../src/outcome-insights";
 import { createEntry, JournalCategory, OutcomeCheckIn, OutcomePhase, OutcomeValue } from "../src/journal-storage";
 
 const now = new Date("2026-09-14T18:00:00.000Z");
@@ -43,4 +43,15 @@ test("shows the nearest category when evidence is sparse", () => {
   const entries = Array.from({ length: 3 }, (_, index) => entry(`entry-${index}`, workout.id));
   const checkIns = entries.slice(0, 2).map((item, index) => response(`outcome-${index}`, item.id, "delayed", 1));
   assert.deepEqual(closestInsightProgress(entries, checkIns, [workout], "delayed", 30, now), { category: workout, numericCount: 2, needed: 3 });
+});
+
+test("describes a recent outcome change only with enough evidence in both halves", () => {
+  const work = category("work");
+  const earlier = Array.from({ length: 3 }, (_, index) => createEntry({ body: `Earlier ${index}`, eventAt: `2026-07-${String(5 + index).padStart(2, "0")}T10:00:00.000Z`, categoryIds: [work.id] }, { id: `earlier-${index}`, createdAt: "2026-07-05T10:00:00.000Z" }));
+  const recent = Array.from({ length: 3 }, (_, index) => createEntry({ body: `Recent ${index}`, eventAt: `2026-09-${String(5 + index).padStart(2, "0")}T10:00:00.000Z`, categoryIds: [work.id] }, { id: `recent-${index}`, createdAt: "2026-09-05T10:00:00.000Z" }));
+  const checkIns = [...earlier.map((item, index) => response(`earlier-outcome-${index}`, item.id, "delayed", -1)), ...recent.map((item, index) => response(`recent-outcome-${index}`, item.id, "delayed", 1))];
+  const change = outcomeChangeInsight([...recent, ...earlier], checkIns, work, "delayed", 90, now)!;
+  assert.match(change.headline, /recent later responses were more positive/);
+  assert.equal(change.earlierCount, 3);
+  assert.equal(outcomeChangeInsight([...recent, ...earlier], checkIns.slice(0, 5), work, "delayed", 90, now), null);
 });

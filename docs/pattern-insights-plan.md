@@ -11,6 +11,7 @@ Turn confirmed check-ins into useful personal evidence without presenting self-r
 3. How consistent is the pattern, and how much evidence supports it?
 4. Which logs produced the result?
 5. What should the person track next when evidence is still sparse?
+6. Are recent outcomes changing compared with earlier in the selected period?
 
 ## Evidence rules
 
@@ -20,6 +21,7 @@ Turn confirmed check-ins into useful personal evidence without presenting self-r
 - Treat outcomes as neutral when at least half are “about the same” and the average is near zero. Everything else is mixed.
 - Label evidence as **Early** for 5–7 responses, **Building** for 8–14, and **Established** for 15 or more. These labels describe sample depth, not statistical confidence.
 - Surface immediate-versus-later shifts only when both phases have five responses and their averages differ meaningfully.
+- Surface change over time only when the recent and earlier halves each contain at least three numeric responses and their averages differ meaningfully.
 - Use “was followed by” and “you reported,” never “caused” or “makes you.”
 - Always expose counts, response coverage, timing, and source logs.
 

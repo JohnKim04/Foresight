@@ -17,7 +17,7 @@ The core loop is:
 
 - **Journal:** free-form create/edit/delete, event timestamps, categories, text search, category and check-in filters, timeline grouping, calendar browsing, and log/check-in metadata.
 - **Check in:** quick or custom scheduling, due/upcoming queues, early answers, rescheduling, safe skips, recent response history, optional notes, and a control to exclude atypical responses from summaries.
-- **Patterns:** calendar-aligned weekly and monthly comparisons, eight-week and six-month cadence charts, automatically ranked outcome insights, category drill-down, outcome-mix distributions, immediate-versus-later shifts, rated source logs, and conservative evidence thresholds.
+- **Patterns:** calendar-aligned weekly and monthly comparisons, eight-week and six-month cadence charts, automatically ranked outcome insights, category drill-down, outcome-mix distributions, immediate-versus-later shifts, recent-versus-earlier changes, rated source logs, and conservative evidence thresholds.
 - **Privacy and resilience:** device-local storage, versioned migrations, malformed-record isolation, recoverable unreadable storage, referential cleanup, destructive-action confirmation, and no account or network requirement.
 
 ## Product and engineering decisions
