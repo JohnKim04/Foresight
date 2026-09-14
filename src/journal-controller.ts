@@ -102,6 +102,10 @@ export function createJournalController(dependencies: JournalControllerDependenc
 
     async createOutcomeCheckIn(journal, input) {
       if (!journal.entries.some((entry) => entry.id === input.entryId)) throw new Error("That log no longer exists.");
+      const duplicate = journal.outcomeCheckIns.find((checkIn) => checkIn.entryId === input.entryId && (
+        input.phase === "immediate" ? checkIn.phase === "immediate" : checkIn.phase === "delayed" && checkIn.status === "pending"
+      ));
+      if (duplicate) throw new Error(input.phase === "immediate" ? "This log already has an immediate check-in." : "This log already has a scheduled check-in.");
       const checkIn = createOutcomeCheckIn(input, { id: dependencies.createId("outcome"), createdAt: dependencies.now().toISOString() });
       return { journal: await persist(journal.entries, journal.categories, [...journal.outcomeCheckIns, checkIn], dependencies), checkIn };
     },

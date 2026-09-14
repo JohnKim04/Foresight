@@ -106,6 +106,7 @@ test("controller persists immediate and delayed outcome check-in lifecycles", as
   assert.deepEqual(journal.outcomeCheckIns[0].status, "answered");
   assert.equal(journal.outcomeCheckIns[0].overall, 1);
   assert.equal((await controller.load()).outcomeCheckIns[0].note, "More settled");
+  await assert.rejects(() => controller.createOutcomeCheckIn(journal, { entryId, phase: "immediate" }), /already has an immediate/);
 
   const delayed = await controller.createOutcomeCheckIn(journal, { entryId, phase: "delayed", dueAt: "2026-09-11T08:00:00.000Z" });
   advanceTo("2026-09-11T08:30:00.000Z");
@@ -113,7 +114,8 @@ test("controller persists immediate and delayed outcome check-in lifecycles", as
   assert.equal(journal.outcomeCheckIns.find((checkIn) => checkIn.id === delayed.checkIn.id)?.status, "not_sure");
   assert.equal((await controller.load()).outcomeCheckIns.find((checkIn) => checkIn.id === delayed.checkIn.id)?.note, "Need more time.");
 
-  const skipped = await controller.createOutcomeCheckIn(journal, { entryId, phase: "immediate" });
+  const skipped = await controller.createOutcomeCheckIn(journal, { entryId, phase: "delayed", dueAt: "2026-09-12T08:00:00.000Z" });
+  await assert.rejects(() => controller.createOutcomeCheckIn(skipped.journal, { entryId, phase: "delayed", dueAt: "2026-09-13T08:00:00.000Z" }), /already has a scheduled/);
   journal = await controller.skipOutcomeCheckIn(skipped.journal, skipped.checkIn.id);
   assert.equal(journal.outcomeCheckIns.find((checkIn) => checkIn.id === skipped.checkIn.id)?.status, "skipped");
 

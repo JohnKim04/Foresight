@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { delayedCheckInQueue, isCheckInDue } from "../src/check-in-queue";
+import { delayedCheckInQueue, isCheckInDue, recentCompletedCheckIns } from "../src/check-in-queue";
 import { createEntry, JournalSnapshot, OutcomeCheckIn } from "../src/journal-storage";
 
 const createdAt = "2026-09-10T10:00:00.000Z";
@@ -34,4 +34,5 @@ test("queues only pending delayed check-ins, with due items before upcoming item
     ["due", true, false, "one"],
     ["upcoming", false, false, "one"],
   ]);
+  assert.deepEqual(recentCompletedCheckIns(journal).map((item) => item.checkIn.id), ["answered"]);
 });

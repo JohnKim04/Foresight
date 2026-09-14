@@ -3,7 +3,7 @@ import { formatLogDateTime } from "../journal-format";
 import { formatOutcomeSummary } from "../outcome-format";
 import { JournalEntry, JournalSnapshot, OutcomeCheckIn } from "../journal-storage";
 
-export function LogDetailScreen({ entry, journal, immediateCheckIn, delayedCheckIn, status, onBack, onEdit, onCheckIn, onScheduleCheckIn, onRescheduleCheckIn, onRemoveCheckIn, onRemoveDelayedCheckIn }: {
+export function LogDetailScreen({ entry, journal, immediateCheckIn, delayedCheckIn, status, onBack, onEdit, onCheckIn, onScheduleCheckIn, onUpdateDelayedCheckIn, onRescheduleCheckIn, onRemoveCheckIn, onRemoveDelayedCheckIn }: {
   entry: JournalEntry;
   journal: JournalSnapshot;
   immediateCheckIn: OutcomeCheckIn | null;
@@ -13,6 +13,7 @@ export function LogDetailScreen({ entry, journal, immediateCheckIn, delayedCheck
   onEdit: () => void;
   onCheckIn: () => void;
   onScheduleCheckIn: () => void;
+  onUpdateDelayedCheckIn: () => void;
   onRescheduleCheckIn: () => void;
   onRemoveCheckIn: () => void;
   onRemoveDelayedCheckIn: () => void;
@@ -33,6 +34,7 @@ export function LogDetailScreen({ entry, journal, immediateCheckIn, delayedCheck
       {immediateCheckIn ? <>
         <Text style={styles.outcomeTitle}>{formatOutcomeSummary(immediateCheckIn)}</Text>
         {immediateCheckIn.note ? <Text style={styles.outcomeNote}>{immediateCheckIn.note}</Text> : null}
+        {immediateCheckIn.excludedFromAnalysis ? <Text style={styles.excluded}>Left out of pattern summaries</Text> : null}
         <View style={styles.outcomeActions}>
           <Pressable accessibilityLabel="Update overall feeling" onPress={onCheckIn} style={styles.secondaryButton}><Text style={styles.secondaryButtonText}>Update feeling</Text></Pressable>
           <Pressable accessibilityLabel="Remove overall feeling" onPress={onRemoveCheckIn} style={styles.removeButton}><Text style={styles.removeButtonText}>Remove</Text></Pressable>
@@ -45,10 +47,16 @@ export function LogDetailScreen({ entry, journal, immediateCheckIn, delayedCheck
     </View>
     <View style={styles.followUpCard}>
       <Text style={styles.eyebrow}>Later check-in</Text>
-      {delayedCheckIn ? <>
+      {delayedCheckIn?.status === "pending" ? <>
         <Text style={styles.outcomeTitle}>Scheduled</Text>
         <Text style={styles.outcomeText}>Due {formatLogDateTime(delayedCheckIn.dueAt!)}</Text>
         <View style={styles.outcomeActions}><Pressable accessibilityLabel="Reschedule later check-in" onPress={onRescheduleCheckIn} style={styles.secondaryButton}><Text style={styles.secondaryButtonText}>Reschedule</Text></Pressable><Pressable accessibilityLabel="Cancel later check-in" onPress={onRemoveDelayedCheckIn} style={styles.removeButton}><Text style={styles.removeButtonText}>Cancel</Text></Pressable></View>
+      </> : delayedCheckIn ? <>
+        <Text style={styles.outcomeTitle}>{delayedCheckIn.status === "skipped" ? "Skipped" : formatOutcomeSummary(delayedCheckIn)}</Text>
+        <Text style={styles.outcomeText}>{delayedCheckIn.status === "skipped" ? `Skipped ${formatLogDateTime(delayedCheckIn.updatedAt)}` : `Answered ${formatLogDateTime(delayedCheckIn.answeredAt!)}`}</Text>
+        {delayedCheckIn.note ? <Text style={styles.outcomeNote}>{delayedCheckIn.note}</Text> : null}
+        {delayedCheckIn.excludedFromAnalysis ? <Text style={styles.excluded}>Left out of pattern summaries</Text> : null}
+        <View style={styles.outcomeActions}><Pressable accessibilityLabel="Update later check-in" onPress={onUpdateDelayedCheckIn} style={styles.secondaryButton}><Text style={styles.secondaryButtonText}>{delayedCheckIn.status === "skipped" ? "Answer now" : "Update response"}</Text></Pressable><Pressable accessibilityLabel="Schedule another later check-in" onPress={onScheduleCheckIn} style={styles.secondaryButton}><Text style={styles.secondaryButtonText}>Check in again</Text></Pressable></View>
       </> : <>
         <Text style={styles.outcomeTitle}>No scheduled check-in</Text>
         <Text style={styles.outcomeText}>Choose a time to rate this log later.</Text>
@@ -60,5 +68,5 @@ export function LogDetailScreen({ entry, journal, immediateCheckIn, delayedCheck
 
 const colors = { surface: "#FFFEFA", ink: "#20231F", muted: "#667067", line: "#D9DDD5", sageDark: "#34503F" };
 const styles = StyleSheet.create({
-  content: { gap: 18, padding: 20, paddingBottom: 56 }, header: { gap: 14 }, backButton: { alignSelf: "flex-start", paddingVertical: 6 }, backText: { color: colors.sageDark, fontSize: 15, fontWeight: "800" }, eyebrow: { color: colors.sageDark, fontSize: 11, fontWeight: "800", letterSpacing: 1.35, textTransform: "uppercase" }, status: { color: colors.sageDark, fontSize: 13, lineHeight: 18 }, card: { backgroundColor: colors.surface, borderColor: colors.line, borderRadius: 18, borderWidth: 1, gap: 16, padding: 20 }, date: { color: colors.sageDark, fontFamily: "Georgia", fontSize: 23, lineHeight: 30 }, body: { color: colors.ink, fontFamily: "Georgia", fontSize: 21, lineHeight: 32 }, chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 }, chip: { backgroundColor: "#E8EEE7", borderRadius: 100, paddingHorizontal: 12, paddingVertical: 8 }, chipText: { color: colors.sageDark, fontSize: 13, fontWeight: "800" }, meta: { borderTopColor: colors.line, borderTopWidth: 1, color: colors.muted, fontSize: 12, lineHeight: 18, paddingTop: 14 }, editButton: { alignItems: "center", backgroundColor: colors.sageDark, borderRadius: 100, minHeight: 46, justifyContent: "center", paddingHorizontal: 18 }, editButtonText: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" }, outcomeCard: { backgroundColor: "#EDEFE9", borderRadius: 18, gap: 10, padding: 20 }, followUpCard: { backgroundColor: "#F2F0E9", borderRadius: 18, gap: 10, padding: 20 }, outcomeTitle: { color: colors.ink, fontFamily: "Georgia", fontSize: 24, lineHeight: 30 }, outcomeText: { color: colors.muted, fontSize: 14, lineHeight: 20 }, outcomeNote: { color: colors.ink, fontSize: 15, fontStyle: "italic", lineHeight: 22 }, outcomeActions: { flexDirection: "row", gap: 12 }, secondaryButton: { alignItems: "center", backgroundColor: colors.surface, borderColor: "#BFC8BF", borderRadius: 100, borderWidth: 1, flex: 1, justifyContent: "center", minHeight: 43, paddingHorizontal: 14 }, secondaryButtonText: { color: colors.sageDark, fontSize: 14, fontWeight: "800" }, removeButton: { alignItems: "center", justifyContent: "center", paddingHorizontal: 8 }, removeButtonText: { color: "#714F20", fontSize: 14, fontWeight: "800" },
+  content: { gap: 18, padding: 20, paddingBottom: 56 }, header: { gap: 14 }, backButton: { alignSelf: "flex-start", paddingVertical: 6 }, backText: { color: colors.sageDark, fontSize: 15, fontWeight: "800" }, eyebrow: { color: colors.sageDark, fontSize: 11, fontWeight: "800", letterSpacing: 1.35, textTransform: "uppercase" }, status: { color: colors.sageDark, fontSize: 13, lineHeight: 18 }, card: { backgroundColor: colors.surface, borderColor: colors.line, borderRadius: 18, borderWidth: 1, gap: 16, padding: 20 }, date: { color: colors.sageDark, fontFamily: "Georgia", fontSize: 23, lineHeight: 30 }, body: { color: colors.ink, fontFamily: "Georgia", fontSize: 21, lineHeight: 32 }, chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 }, chip: { backgroundColor: "#E8EEE7", borderRadius: 100, paddingHorizontal: 12, paddingVertical: 8 }, chipText: { color: colors.sageDark, fontSize: 13, fontWeight: "800" }, meta: { borderTopColor: colors.line, borderTopWidth: 1, color: colors.muted, fontSize: 12, lineHeight: 18, paddingTop: 14 }, editButton: { alignItems: "center", backgroundColor: colors.sageDark, borderRadius: 100, minHeight: 46, justifyContent: "center", paddingHorizontal: 18 }, editButtonText: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" }, outcomeCard: { backgroundColor: "#EDEFE9", borderRadius: 18, gap: 10, padding: 20 }, followUpCard: { backgroundColor: "#F2F0E9", borderRadius: 18, gap: 10, padding: 20 }, outcomeTitle: { color: colors.ink, fontFamily: "Georgia", fontSize: 24, lineHeight: 30 }, outcomeText: { color: colors.muted, fontSize: 14, lineHeight: 20 }, outcomeNote: { color: colors.ink, fontSize: 15, fontStyle: "italic", lineHeight: 22 }, excluded: { color: colors.muted, fontSize: 12, fontStyle: "italic" }, outcomeActions: { flexDirection: "row", flexWrap: "wrap", gap: 10 }, secondaryButton: { alignItems: "center", backgroundColor: colors.surface, borderColor: "#BFC8BF", borderRadius: 100, borderWidth: 1, flexGrow: 1, justifyContent: "center", minHeight: 43, paddingHorizontal: 14 }, secondaryButtonText: { color: colors.sageDark, fontSize: 13, fontWeight: "800" }, removeButton: { alignItems: "center", justifyContent: "center", paddingHorizontal: 8 }, removeButtonText: { color: "#714F20", fontSize: 14, fontWeight: "800" },
 });
