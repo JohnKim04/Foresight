@@ -1,6 +1,6 @@
 # Foresight
 
-Foresight is a private, local-first mobile journal for iOS and Android. It supports free-form logs, optional categories, immediate or delayed overall-feeling check-ins, and evidence-backed outcome trends.
+Foresight is a private, local-first consequence journal for iOS and Android. It connects free-form logs with immediate or delayed reflections, then shows careful, source-backed patterns over time.
 
 ## Local development quickstart
 
@@ -28,6 +28,14 @@ No account, backend, environment variables, or notification permission is requir
 4. Open the `Check in` tab to answer due or overdue reflections, reschedule them, or skip them. These are in-app prompts only; the app does not schedule operating-system notifications yet.
 5. In `Trends`, choose `Outcomes`, select a category, a 30- or 90-day range, and `Right after` or `Later`. Foresight shows counts immediately and writes a neutral summary only after five numeric responses. Tap a source log to review its context.
 
+## Find and review logs
+
+- Search log text and category names together.
+- Combine category and check-in-state filters.
+- Switch between a day-grouped timeline and month calendar.
+- Review calendar-aligned weekly/monthly activity, select a category, and open its source logs.
+- Delete a log from its detail screen; attached check-ins are removed with it after confirmation.
+
 ## Verify
 
 ```sh
@@ -51,4 +59,4 @@ npx eas-cli build --platform all --profile production
 
 ## Planning
 
-[docs/mvp-plan.md](docs/mvp-plan.md) is the current source of truth. It links the implementation notes for the mobile data model, UI, and verification work. Linear is updated only when explicitly requested.
+[docs/current-product.md](docs/current-product.md) is the current product and implementation source of truth. [docs/brainstorming.md](docs/brainstorming.md) preserves the original concept and long-term product gap. [docs/mvp-plan.md](docs/mvp-plan.md) remains as the historical logging-foundation plan. Linear is updated only when explicitly requested.

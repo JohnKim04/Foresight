@@ -1,4 +1,6 @@
-# Foresight Mobile Logging MVP Plan
+# Foresight Mobile Logging MVP Plan (Historical)
+
+> This plan describes the completed logging foundation. See [current-product.md](current-product.md) for the active product scope.
 
 ## Outcome
 
