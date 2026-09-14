@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { withDemoCheckIns, withoutDemoData } from "../src/demo-seed";
+import { demoDataState, withDemoCheckIns, withoutDemoData } from "../src/demo-seed";
 import { delayedCheckInQueue, recentCompletedCheckIns } from "../src/check-in-queue";
 import { JournalSnapshot, JOURNAL_VERSION } from "../src/journal-storage";
 import { categoryOutcomeInsights, outcomeChangeInsight, phaseComparisonInsight } from "../src/outcome-insights";
@@ -13,6 +13,7 @@ test("seeds a large insight history plus queue states idempotently", () => {
   const queue = delayedCheckInQueue(seeded, now);
   assert.equal(seeded.entries.length, 89);
   assert.equal(seeded.outcomeCheckIns.length, 173);
+  assert.equal(demoDataState(seeded), "complete");
   assert.deepEqual(queue.map((item) => item.due), [true, true, false]);
   assert.equal(recentCompletedCheckIns(seeded, 8).length, 8);
   const insights = categoryOutcomeInsights(seeded.entries, seeded.outcomeCheckIns, seeded.categories, "delayed", 90, now);
@@ -29,6 +30,8 @@ test("seeds a large insight history plus queue states idempotently", () => {
   const cleaned = withoutDemoData(seededAgain);
   assert.equal(cleaned.entries.length, 0);
   assert.equal(cleaned.outcomeCheckIns.length, 0);
+  assert.equal(demoDataState(cleaned), "none");
+  assert.equal(demoDataState({ ...seeded, entries: seeded.entries.slice(0, 5) }), "partial");
 });
 
 test("removes only development fixtures", () => {

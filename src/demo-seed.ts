@@ -37,6 +37,17 @@ const historyScenarios: HistoryScenario[] = [
   { categoryId: "suggested-sleep", count: 7, immediate: [0, 0, 1, 0, 0], delayed: [1, 1, 0, 1, 1], bodies: ["Went to bed earlier and left my phone outside the room.", "Kept a consistent bedtime even though I was not tired yet.", "Gave myself a full night to sleep before a busy day."] },
 ];
 
+export const DEMO_ENTRY_COUNT = 5 + historyScenarios.reduce((sum, scenario) => sum + scenario.count, 0);
+export const DEMO_CHECK_IN_COUNT = 5 + historyScenarios.reduce((sum, scenario) => sum + scenario.count * 2, 0);
+export type DemoDataState = "none" | "partial" | "complete";
+
+export function demoDataState(journal: JournalSnapshot): DemoDataState {
+  const entryCount = journal.entries.filter((item) => item.id.startsWith("demo-")).length;
+  const checkInCount = journal.outcomeCheckIns.filter((item) => item.id.startsWith("demo-")).length;
+  if (entryCount === 0 && checkInCount === 0) return "none";
+  return entryCount >= DEMO_ENTRY_COUNT && checkInCount >= DEMO_CHECK_IN_COUNT ? "complete" : "partial";
+}
+
 function answeredCheckIn(id: string, entryId: string, phase: "immediate" | "delayed", eventAt: string, value: -2 | -1 | 0 | 1 | 2, index: number, count: number): OutcomeCheckIn {
   const isUnsure = index === count - 1;
   const excludedFromAnalysis = index === count - 2;
