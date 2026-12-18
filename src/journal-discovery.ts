@@ -9,6 +9,11 @@ export type JournalDiscoveryFilters = {
   checkIn: JournalCheckInFilter;
 };
 
+export type JournalDateRange = {
+  start: Date;
+  end: Date;
+};
+
 export type TimelineGroup = { day: string; entries: JournalEntry[] };
 export type CalendarDay = { day: string; date: Date; inMonth: boolean; count: number };
 
@@ -39,6 +44,18 @@ export function filterJournalEntries(
     if (tokens.length === 0) return true;
     const haystack = `${entry.body} ${entry.categoryIds.map((id) => names.get(id) ?? "").join(" ")}`.toLocaleLowerCase();
     return tokens.every((token) => haystack.includes(token));
+  });
+}
+
+/** Keeps entries whose local calendar day falls within an inclusive range. */
+export function filterEntriesByDateRange(entries: JournalEntry[], range: JournalDateRange | null): JournalEntry[] {
+  if (!range) return entries;
+  const start = localDayKey(range.start);
+  const end = localDayKey(range.end);
+  const [firstDay, lastDay] = start <= end ? [start, end] : [end, start];
+  return entries.filter((entry) => {
+    const day = localDayKey(entry.eventAt);
+    return day >= firstDay && day <= lastDay;
   });
 }
 

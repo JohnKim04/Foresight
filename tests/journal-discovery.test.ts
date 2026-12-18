@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { calendarDays, entriesForDay, entryCheckInLabel, filterJournalEntries, groupEntriesByDay } from "../src/journal-discovery";
+import { calendarDays, entriesForDay, entryCheckInLabel, filterEntriesByDateRange, filterJournalEntries, groupEntriesByDay } from "../src/journal-discovery";
 import { JournalCategory, JournalEntry, OutcomeCheckIn } from "../src/journal-storage";
 
 const categories: JournalCategory[] = [
@@ -18,6 +18,17 @@ const checkIns: OutcomeCheckIn[] = [
 test("filters journal text and category names with combined category and check-in filters", () => {
   assert.deepEqual(filterJournalEntries(entries, categories, checkIns, { query: "run calm", categoryId: "workout", checkIn: "scheduled" }).map((entry) => entry.id), ["one"]);
   assert.deepEqual(filterJournalEntries(entries, categories, checkIns, { query: "social", categoryId: null, checkIn: "none" }).map((entry) => entry.id), ["two"]);
+});
+
+test("limits the journal to an inclusive local-calendar date range", () => {
+  assert.deepEqual(
+    filterEntriesByDateRange(entries, { start: new Date("2026-09-10T00:00:00"), end: new Date("2026-09-10T23:59:59") }).map((entry) => entry.id),
+    ["one"],
+  );
+  assert.deepEqual(
+    filterEntriesByDateRange(entries, { start: new Date("2026-09-11T00:00:00"), end: new Date("2026-09-09T00:00:00") }).map((entry) => entry.id),
+    ["one", "two"],
+  );
 });
 
 test("groups a timeline and builds a stable six-week calendar grid", () => {

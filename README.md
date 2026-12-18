@@ -1,6 +1,6 @@
 # Foresight
 
-Foresight is a private, local-first consequence journal for iOS and Android. It connects free-form logs with immediate or delayed reflections, then shows careful, source-backed patterns over time.
+Foresight is a consequence journal for iOS and Android. It connects free-form logs with immediate or delayed reflections, then shows source-backed patterns over time.
 
 ## Local development quickstart
 
@@ -18,7 +18,7 @@ npm run ios
 npm run android
 ```
 
-In a development build, open `Check in` and tap `Add history` under `Development data` to add an idempotent 90-day fixture set. It includes more than 80 logs with immediate and later outcomes across all default categories, plus overdue, upcoming, answered, skipped, unsure, and analysis-excluded states. Use `Remove` in the same card to delete only the fixtures. Existing data is preserved, and the control is omitted from production bundles.
+In local development or the isolated `Foresight QA` build, open `Check in` and tap `Add history` under `Development data` to add an idempotent 90-day fixture set. It includes more than 80 logs with immediate and later outcomes across all default categories, plus overdue, upcoming, answered, skipped, unsure, and analysis-excluded states. Use `Remove` in the same card to delete only the fixtures. Existing data is preserved, and the control is omitted from production bundles.
 
 No account, backend, environment variables, or notification permission is required for local development. Journal data is kept in the device or simulator's local app storage.
 
@@ -26,7 +26,7 @@ No account, backend, environment variables, or notification permission is requir
 
 1. Create and save a log, optionally assigning one or more categories.
 2. From the saved log, choose `Check in now` to record an overall response from “Much worse” to “Much better,” or select `Not sure`.
-3. Choose `Check in later` to schedule a private follow-up for later today, tomorrow morning/evening, or a custom date and time.
+3. Choose `Check in later` to schedule a follow-up for later today, tomorrow morning/evening, or a custom date and time.
 4. Open the `Check in` tab to answer due or overdue reflections, reschedule them, or skip them. These are in-app prompts only; the app does not schedule operating-system notifications yet.
 5. In `Trends`, choose `Outcomes`, select a category, a 30- or 90-day range, and `Right after` or `Later`. Foresight shows counts immediately and writes a neutral summary only after five numeric responses. Tap a source log to review its context.
 
@@ -53,7 +53,13 @@ This runs all local gates in order:
 
 ## Build for release
 
-The Expo configuration includes stable iOS and Android application identifiers and production EAS settings. After connecting the project to an Expo account and configuring store credentials, create production builds with:
+The Expo configuration includes separate application identities for testing and production. `Foresight QA` uses `com.foresight.journal.testing`, keeps its local data separate, and exposes the removable sample-history controls. Create and submit its standalone iOS build with:
+
+```sh
+npx eas-cli build --platform ios --profile testing --auto-submit
+```
+
+Production uses `com.foresight.journal` and omits all test-data controls. After connecting the project to an Expo account and configuring store credentials, create production builds with:
 
 ```sh
 npx eas-cli build --platform all --profile production

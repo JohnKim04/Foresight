@@ -4,7 +4,7 @@
 
 ## Outcome
 
-Deliver a small, private, low-friction mobile journal for iOS and Android that makes it easy to record free-form life logs. The first release proves that people will consistently capture what happened in their own words before Foresight tries to interpret, remind, or advise them.
+Deliver a small, low-friction mobile journal for iOS and Android that makes it easy to record and revisit free-form life logs.
 
 ## Working agreement
 
@@ -19,7 +19,7 @@ The MVP does one thing well: save and revisit free-form text logs in a native mo
 - **Timestamp:** Store when the note was created, with the option to correct the event time if needed.
 - **History:** Browse logs in reverse chronological order and reopen an entry.
 - **Edit:** Correct the text or event time of a saved entry while retaining clear created/updated timestamps.
-- **Privacy:** Keep data private by default.
+- **Low friction:** Keep capture focused and avoid setup that gets in the way of writing.
 
 Each entry needs only a stable ID, text body, event time, creation time, and update time. Do not require categories, ratings, habits, moods, tags, or structured fields.
 
@@ -38,7 +38,7 @@ Each entry needs only a stable ID, text body, event time, creation time, and upd
 - No prompts, reminders, ratings, analytics, patterns, or proactive nudges.
 - No required taxonomy: people write in their own words.
 - Persist only the information required to support the log, and make the storage model easy to inspect and export later.
-- Keep the persistence boundary replaceable so secure sync can be introduced later without changing the journal experience.
+- Keep the persistence boundary replaceable so sync can be introduced later without changing the journal experience.
 
 ## Deliberately deferred
 
@@ -54,8 +54,7 @@ Each entry needs only a stable ID, text body, event time, creation time, and upd
 
 - A person can save a useful note in seconds with no setup burden.
 - Logs persist reliably and are easy to find and read later.
-- People return to record multiple entries over time.
-- Users describe the experience as private, calm, and low-friction.
+- The interface feels polished, calm, and low-friction.
 
 ## Build notes
 

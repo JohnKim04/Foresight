@@ -1,10 +1,10 @@
 # Current Product
 
-This is the implementation source of truth for the local-first Foresight app. The original product thesis and long-term gap remain in [brainstorming.md](brainstorming.md).
+This is the implementation source of truth for Foresight. The original product thesis and long-term gap remain in [brainstorming.md](brainstorming.md).
 
 ## Product promise
 
-Foresight is a private consequence journal. It helps a person record an action or moment, return after its effects are clearer, and build personal evidence without implying causation.
+Foresight is a consequence journal. It helps a person record an action or moment, return after its effects are clearer, and notice patterns without implying causation.
 
 The core loop is:
 
@@ -18,7 +18,7 @@ The core loop is:
 - **Journal:** free-form create/edit/delete, event timestamps, categories, text search, category and check-in filters, timeline grouping, calendar browsing, and log/check-in metadata.
 - **Check in:** quick or custom scheduling, due/upcoming queues, early answers, rescheduling, safe skips, recent response history, optional notes, and a control to exclude atypical responses from summaries.
 - **Patterns:** calendar-aligned weekly and monthly comparisons, eight-week and six-month cadence charts, automatically ranked outcome insights, category drill-down, outcome-mix distributions, immediate-versus-later shifts, recent-versus-earlier changes, rated source logs, and conservative evidence thresholds.
-- **Privacy and resilience:** device-local storage, versioned migrations, malformed-record isolation, recoverable unreadable storage, referential cleanup, destructive-action confirmation, and no account or network requirement.
+- **Current app foundations:** device-local storage, versioned migrations, malformed-record isolation, referential cleanup, destructive-action confirmation, and no account or network requirement.
 
 ## Product and engineering decisions
 
@@ -32,4 +32,4 @@ The core loop is:
 
 ## Next architecture boundary
 
-The next infrastructure step should be a repository interface around journal reads and atomic mutations. That boundary can support encrypted sync, full-text indexing, notification scheduling, and background work later while preserving the current local-first behavior. Network or AI work should not be introduced until capture and voluntary follow-up retention are validated.
+A repository interface around journal reads and mutations can support sync, full-text indexing, notification scheduling, and background work later. Add that infrastructure when it supports a feature worth building rather than treating it as a product goal on its own.

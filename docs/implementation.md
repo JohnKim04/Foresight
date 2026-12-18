@@ -1,6 +1,6 @@
 # Foresight Implementation Notes
 
-> **Current scope:** The active build is the local-first consequence journal described in [current-product.md](current-product.md). AI, transcription, accounts, sync, and proactive intervention remain deferred. The ideas below define how those later capabilities should preserve raw logs and deterministic product logic.
+> **Current scope:** The active build is the consequence journal described in [current-product.md](current-product.md). AI, transcription, accounts, sync, and proactive intervention remain deferred. The ideas below describe how those later capabilities could work with raw logs and deterministic product logic.
 
 Early technical decisions and open questions. This document records how product ideas may be implemented; it is not a finalized architecture.
 
@@ -60,7 +60,7 @@ The LLM is the translator, not the database or analytics engine. The product sho
 ## Open Questions
 
 - What is the smallest structured event schema needed for the first version?
-- Which fields require explicit confirmation, and which can remain private AI suggestions?
+- Which fields require explicit confirmation, and which can remain unconfirmed AI suggestions?
 - How should the app display confidence and uncertainty without adding friction?
 - What data should remain on device, and what requires a server?
 - How much evidence is required before a pattern can trigger a proactive nudge?

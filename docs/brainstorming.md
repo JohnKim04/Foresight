@@ -56,7 +56,7 @@ Foresight is best framed as a **natural-language consequence journal**. People l
 
 The product could move beyond a generic habit tracker by making the consequence personal and concrete. For example: “The last four times you drank past midnight, you rated the following morning 2 out of 10. Do you want to set a two-drink check-in tonight?”
 
-The market is adjacent rather than empty. Daylio combines mood, activities, reminders, statistics, notes, and voice memos. Bearable supports detailed factor and symptom tracking with correlations. Exist combines manual data with data from calendars and wearables. AI journals such as Aksha offer voice journaling, emotional analysis, and personalized prompts. Focused products offer alcohol moderation or social-media friction. The opportunity is a single private experience that joins effortless capture, delayed outcome tracking, cross-domain learning, and consent-based real-time interventions.
+The market is adjacent rather than empty. Daylio combines mood, activities, reminders, statistics, notes, and voice memos. Bearable supports detailed factor and symptom tracking with correlations. Exist combines manual data with data from calendars and wearables. AI journals such as Aksha offer voice journaling, emotional analysis, and personalized prompts. Focused products offer alcohol moderation or social-media friction. The opportunity is a single polished experience that joins effortless capture, delayed outcome tracking, cross-domain learning, and timely interventions.
 
 The biggest risk is trying to track literally everything. High effort causes people to stop logging, and too much noisy data produces shallow insights. The product should feel like a diary first and a tracker second.
 
@@ -72,7 +72,7 @@ The biggest risk is trying to track literally everything. High effort causes peo
 
 Start as a **natural-language consequence journal for choices a person feels ambivalent about**. Let people use free-form typing or voice, whichever suits the moment. Instead of asking someone to track every part of life, ask them to choose two or three areas to begin with, such as alcohol, workouts, late-night scrolling, spending, caffeine, sleep, or social plans.
 
-A first version could center on three screens: **Log**, **Check In**, and **Patterns**. The early proof is whether people repeatedly log in their preferred format and voluntarily answer follow-up questions. Trust is central: data should be private by default, AI-extracted records should be editable, every nudge should explain why it appeared, and users should control what the app remembers and what it may prompt about.
+A first version could center on three screens: **Log**, **Check In**, and **Patterns**. AI-extracted records should be editable, every nudge should explain why it appeared, and the experience should make logging and follow-ups feel lightweight.
 
 ## Examples Referenced
 

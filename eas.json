@@ -4,10 +4,30 @@
   },
   "build": {
     "preview": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "APP_VARIANT": "testing",
+        "EXPO_PUBLIC_ENABLE_TEST_DATA": "true"
+      }
+    },
+    "testing": {
+      "distribution": "store",
+      "autoIncrement": true,
+      "env": {
+        "APP_VARIANT": "testing",
+        "EXPO_PUBLIC_ENABLE_TEST_DATA": "true"
+      }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "APP_VARIANT": "production",
+        "EXPO_PUBLIC_ENABLE_TEST_DATA": "false"
+      }
     }
+  },
+  "submit": {
+    "testing": {},
+    "production": {}
   }
 }
